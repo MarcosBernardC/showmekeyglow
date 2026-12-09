@@ -1,0 +1,1 @@
+- [ ] Recuperar el historial de los últimos 5 eventos mediante un panel desplegable en la interfaz compacta.
