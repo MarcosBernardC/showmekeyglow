@@ -1,3 +1,4 @@
+
 import QtQuick
 import QtQuick.Window
 
@@ -48,7 +49,7 @@ Window {
 
                     Repeater {
                         model: [
-                            { name: "super", symbol: "⊞" },
+                            { name: "super", symbol: "❖" },
                             { name: "shift", symbol: "⇧" },
                             { name: "alt", symbol: "⌥" },
                             { name: "altgr", symbol: "⎇" }
@@ -61,27 +62,68 @@ Window {
                             height: 48
                             text: modelData.symbol
 
-                            font.pixelSize: 35
+                            font.pixelSize: modelData.name === "super" ? 32 : 35
                             font.weight: Font.Medium
                             font.family: "sans-serif"
 
                             horizontalAlignment: Text.AlignHCenter
                             verticalAlignment: Text.AlignVCenter
 
-                            color: bridge && bridge.activeModifiers[modelData.name]
-                                   ? root.accentActive : root.textSecondary
+                            property bool active: bridge &&
+                                bridge.activeModifiers[modelData.name]
 
-                            scale: bridge && bridge.activeModifiers[modelData.name]
-                                   ? 1.12 : 1.0
+                            color: active
+                                   ? root.accentActive
+                                   : root.textSecondary
+
+                            // INDIVIDUAL SCALE
+                            scale: modelData.name === "shift"
+                                   ? 1.0
+                                   : (active ? (
+                                       modelData.name === "super" ? 1.25 :
+                                       modelData.name === "alt" ? 1.16 :
+                                       modelData.name === "altgr" ? 1.20 : 1.0
+                                   ) : 1.0)
+
+                            // INDIVIDUAL ROTATION
+                            rotation: {
+                                if (!active) return 0
+                                if (modelData.name === "super") return 45
+                                if (modelData.name === "alt") return 12
+                                return 0
+                            }
+
+                            // INDIVIDUAL MOVEMENT
+                            y: {
+                                if (!active) return 0
+                                if (modelData.name === "altgr") return -2
+                                return 0
+                            }
 
                             Behavior on color {
-                                ColorAnimation { duration: 140 }
+                                ColorAnimation {
+                                    duration: 140
+                                }
                             }
 
                             Behavior on scale {
                                 NumberAnimation {
-                                    duration: 140
+                                    duration: 220
+                                    easing.type: Easing.OutBack
+                                }
+                            }
+
+                            Behavior on rotation {
+                                NumberAnimation {
+                                    duration: 220
                                     easing.type: Easing.OutCubic
+                                }
+                            }
+
+                            Behavior on y {
+                                NumberAnimation {
+                                    duration: 200
+                                    easing.type: Easing.OutBack
                                 }
                             }
                         }
@@ -211,7 +253,6 @@ Window {
 
                             color: index % 2 === 0
                                    ? "#EAE8E0" : "transparent"
-
 
                             Row {
                                 anchors.fill: parent
