@@ -7,7 +7,7 @@ MODIFIERS = {
     "KEY_LEFTSHIFT": "SHIFT",
     "KEY_RIGHTSHIFT": "SHIFT",
     "KEY_LEFTALT": "ALT",
-    "KEY_RIGHTALT": "ALT",
+    "KEY_RIGHTALT": "ALTGR",
     "KEY_LEFTMETA": "SUPER",
     "KEY_RIGHTMETA": "SUPER",
 }
@@ -25,7 +25,13 @@ SPECIAL_KEYS = {
     "KEY_RIGHT": "RIGHT",
 }
 
+KEY_SYMBOLS = {
+    "102ND": "<",
+}
+
 SHIFT_SYMBOLS = {
+    "GRAVE": "ª",
+
     "1": "!",
     "2": '"',
     "3": "·",
@@ -36,28 +42,80 @@ SHIFT_SYMBOLS = {
     "8": "(",
     "9": ")",
     "0": "=",
+
     "MINUS": "?",
     "EQUAL": "¿",
-    "GRAVE": "ª",
+
+    "LEFTBRACE": "^",
+    "RIGHTBRACE": "*",
+
+    "APOSTROPHE": "¨",
+    "BACKSLASH": "Ç",
+
     "COMMA": ";",
     "DOT": ":",
-    "BACKSLASH": "Ç",
-    "RIGHTBRACE": "*",
-    "LEFTBRACE": "^",
-    "APOSTROPHE": "¨",
     "SLASH": "_",
-    "-": "_",
-    "=": "+",
-    "[": "{",
-    "]": "}",
-    ";": ":",
-    "'": '"',
-    ",": "<",
-    ".": ">",
-    "/": "?",
-    "\\": "|",
-    "`": "~",
+
+    "102ND": ">",
 }
+
+ALTGR_SYMBOLS = {
+    "A": "æ",
+    "B": "“",
+    "C": "¢",
+    "D": "ð",
+    "E": "€",
+    "F": "đ",
+    "G": "ŋ",
+    "H": "ħ",
+    "I": "→",
+    "J": "\u0309",
+    "K": "ĸ",
+    "L": "ł",
+    "M": "µ",
+    "SEMICOLON": "~",
+    "O": "ø",
+    "P": "þ",
+    "Q": "@",
+    "R": "¶",
+    "S": "ß",
+    "T": "ŧ",
+    "U": "↓",
+    "V": "„",
+    "W": "ſ",
+    "X": "»",
+    "Y": "←",
+    "Z": "«",
+
+    "GRAVE": "\\",
+
+    "1": "|",
+    "2": "@",
+    "3": "#",
+    "4": "~",
+    "5": "½",
+    "6": "¬",
+    "7": "{",
+    "8": "[",
+    "9": "]",
+    "0": "}",
+
+    "MINUS": "\\",
+    "EQUAL": "¸",
+
+    "LEFTBRACE": "[",
+    "RIGHTBRACE": "]",
+
+    "APOSTROPHE": "{",
+    "BACKSLASH": "}",
+
+    "COMMA": "•",
+    "DOT": "·",
+    "SLASH": "\u0323",
+
+    "102ND": "|",
+}
+
 
 @dataclass
 class KeyEvent:
@@ -127,12 +185,17 @@ class EventProcessor:
         if key in SPECIAL_KEYS:
             return f"[{SPECIAL_KEYS['KEY_' + key]}]"
 
-        if "SHIFT" in modifiers:
-            if key in SHIFT_SYMBOLS:
-                return SHIFT_SYMBOLS[key]
+        if "ALTGR" in modifiers and key in ALTGR_SYMBOLS:
+            return ALTGR_SYMBOLS[key]
 
-            if len(key) == 1 and key.isalpha():
-                return key.upper()
+        if "SHIFT" in modifiers and key in SHIFT_SYMBOLS:
+            return SHIFT_SYMBOLS[key]
+
+        if key in KEY_SYMBOLS:
+            return KEY_SYMBOLS[key]
+
+        if "SHIFT" in modifiers and len(key) == 1 and key.isalpha():
+            return key.upper()
 
         if len(key) == 1:
             return key.lower() if key.isalpha() else key
