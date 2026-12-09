@@ -6,6 +6,8 @@ class QtBridge(QObject):
     outputSymbolChanged = Signal()
     recentEventsChanged = Signal()
 
+    quitRequested = Signal()
+
     updateRequested = Signal(dict, str, list)
 
     def __init__(self):

@@ -19,6 +19,8 @@ def main():
     engine = QQmlApplicationEngine()
     bridge = QtBridge()
 
+    bridge.quitRequested.connect(app.quit)
+
     engine.rootContext().setContextProperty("bridge", bridge)
 
     qml_file = Path(__file__).parent / "ui" / "qml" / "Main.qml"
@@ -70,6 +72,14 @@ def main():
                     processor.get_symbol(normal_keys, list(active)),
                     list(recent_events),
                 )
+
+                if (
+                    event.state == "PRESSED"
+                    and set(active) == {"CTRL", "SHIFT"}
+                    and set(normal_keys) == {"KEY_Q"}
+                ):
+                    bridge.quitRequested.emit()
+                    break
 
             except (json.JSONDecodeError, ValueError):
                 continue
