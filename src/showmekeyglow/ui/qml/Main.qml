@@ -4,8 +4,8 @@ import QtQuick.Window
 Window {
     id: root
 
-    width: 340
-    height: 270
+    width: 380
+    height: 350
 
     visible: true
     color: "transparent"
@@ -14,28 +14,37 @@ Window {
            Qt.FramelessWindowHint |
            Qt.WindowStaysOnTopHint
 
+    // TYPOGRAPHY
+    readonly property int fontSmall: 11
+    readonly property int fontBody: 14
+    readonly property int fontHistory: 14
+    readonly property int fontOutput: 27
+
+    readonly property color textPrimary: "#343B3A"
+    readonly property color textSecondary: "#92999B"
+    readonly property color accent: "#477D91"
+    readonly property color accentActive: "#527568"
+
     Rectangle {
         anchors.fill: parent
-
         radius: 20
         color: "#F2F0E8"
-
         border.width: 1
         border.color: "#C8C9C1"
 
         Column {
             anchors.fill: parent
-            anchors.margins: 18
-            spacing: 7
+            anchors.margins: 20
+            spacing: 8
 
             // SPECIAL KEYS
             Item {
                 width: parent.width
-                height: 46
+                height: 48
 
                 Row {
                     anchors.centerIn: parent
-                    spacing: 22
+                    spacing: 25
 
                     Repeater {
                         model: [
@@ -48,12 +57,11 @@ Window {
                         delegate: Text {
                             required property var modelData
 
-                            width: 43
-                            height: 46
-
+                            width: 46
+                            height: 48
                             text: modelData.symbol
 
-                            font.pixelSize: 34
+                            font.pixelSize: 35
                             font.weight: Font.Medium
                             font.family: "sans-serif"
 
@@ -61,10 +69,11 @@ Window {
                             verticalAlignment: Text.AlignVCenter
 
                             color: bridge && bridge.activeModifiers[modelData.name]
-                                   ? "#527568"
-                                   : "#92999B"
+                                   ? root.accentActive : root.textSecondary
 
-                            scale: bridge && bridge.activeModifiers[modelData.name] ? 1.12 : 1.0
+                            scale: bridge && bridge.activeModifiers[modelData.name]
+                                   ? 1.12 : 1.0
+
                             Behavior on color {
                                 ColorAnimation { duration: 140 }
                             }
@@ -83,12 +92,12 @@ Window {
             // CURRENT OUTPUT
             Text {
                 width: parent.width
-                height: 34
+                height: 38
 
                 text: bridge ? (bridge.outputSymbol || "·") : "·"
 
-                color: "#343B3A"
-                font.pixelSize: 25
+                color: root.textPrimary
+                font.pixelSize: root.fontOutput
                 font.weight: Font.DemiBold
 
                 horizontalAlignment: Text.AlignHCenter
@@ -105,128 +114,162 @@ Window {
             // HISTORY HEADER
             Row {
                 width: parent.width
-                height: 18
+                height: 23
 
                 Text {
                     text: "RECENT EVENTS"
                     color: "#626B69"
-
-                    font.pixelSize: 10
+                    font.pixelSize: 12
                     font.weight: Font.Bold
+                    anchors.verticalCenter: parent.verticalCenter
                 }
 
                 Item {
-                    width: parent.width - 110
+                    width: parent.width - 125
                     height: 1
                 }
 
                 Text {
                     text: "LAST 5"
-                    color: "#92999B"
-
-                    font.pixelSize: 9
+                    color: root.textSecondary
+                    font.pixelSize: root.fontSmall
                     font.weight: Font.Medium
+                    anchors.verticalCenter: parent.verticalCenter
                 }
             }
 
             // EVENT HISTORY
             Item {
                 width: parent.width
-                height: 93
+                height: 165
 
-                ListView {
-                    id: eventList
-
+                Column {
                     anchors.fill: parent
-                    clip: true
-                    spacing: 2
+                    spacing: 3
 
-                    model: bridge ? bridge.recentEvents : []
-                    visible: bridge && bridge.recentEvents.length > 0
-                    
-                    delegate: Rectangle {
-                        required property var modelData
-                        required property int index
+                    // COLUMN HEADERS
+                    Row {
+                        width: parent.width
+                        height: 20
 
-                        width: eventList.width
-                        height: 17
+                        Text {
+                            width: 175
+                            text: "COMBINATION"
+                            color: root.textSecondary
+                            font.pixelSize: root.fontSmall
+                            font.weight: Font.Bold
+                            verticalAlignment: Text.AlignVCenter
+                        }
 
-                        radius: 4
+                        Text {
+                            width: 60
+                            text: "KEY"
+                            color: root.accent
+                            font.pixelSize: root.fontSmall
+                            font.weight: Font.Black
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
 
-                        color: index % 2 === 0
-                               ? "#EAE8E0"
-                               : "transparent"
+                        Text {
+                            width: 85
+                            text: "STATE"
+                            color: root.textSecondary
+                            font.pixelSize: root.fontSmall
+                            font.weight: Font.Bold
+                            horizontalAlignment: Text.AlignHCenter
+                            verticalAlignment: Text.AlignVCenter
+                        }
+                    }
 
-                        Row {
-                            anchors.fill: parent
-                            anchors.leftMargin: 8
-                            anchors.rightMargin: 8
-                            spacing: 6
+                    // TABLE RULE
+                    Rectangle {
+                        width: parent.width
+                        height: 1
+                        color: "#C8C9C1"
+                    }
 
-                            Text {
-                                width: 185
-                                height: parent.height
+                    // EVENT LIST
+                    ListView {
+                        id: eventList
 
-                                text: modelData.combination
+                        width: parent.width
+                        height: parent.height - 27
+                        clip: true
+                        spacing: 3
 
-                                color: "#343B3A"
-                                font.pixelSize: 10
+                        model: bridge ? bridge.recentEvents : []
+                        visible: bridge && bridge.recentEvents.length > 0
 
-                                verticalAlignment: Text.AlignVCenter
-                                elide: Text.ElideRight
-                            }
+                        delegate: Rectangle {
+                            required property var modelData
+                            required property int index
 
-                            Text {
-                                width: 35
-                                height: parent.height
+                            width: eventList.width
+                            height: 26
+                            radius: 3
 
-                                text: modelData.final_symbol || "·"
+                            color: index % 2 === 0
+                                   ? "#EAE8E0" : "transparent"
 
-                                color: "#477D91"
-                                font.pixelSize: 10
-                                font.weight: Font.DemiBold
 
-                                verticalAlignment: Text.AlignVCenter
-                                horizontalAlignment: Text.AlignHCenter
-                            }
+                            Row {
+                                anchors.fill: parent
+                                anchors.leftMargin: 6
+                                anchors.rightMargin: 6
 
-                            Text {
-                                width: 75
-                                height: parent.height
+                                Text {
+                                    width: 175
+                                    height: parent.height
+                                    text: modelData.combination
+                                    color: root.textPrimary
+                                    font.pixelSize: root.fontHistory
+                                    font.weight: Font.Medium
+                                    verticalAlignment: Text.AlignVCenter
+                                    elide: Text.ElideRight
+                                }
 
-                                text: modelData.state
+                                Text {
+                                    width: 60
+                                    height: parent.height
+                                    text: modelData.final_symbol || "·"
+                                    color: root.accent
+                                    font.pixelSize: 19
+                                    font.weight: Font.Black
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignHCenter
+                                }
 
-                                color: modelData.state === "PRESSED"
-                                       ? "#527568"
-                                       : "#92999B"
-
-                                font.pixelSize: 9
-                                font.weight: Font.DemiBold
-
-                                verticalAlignment: Text.AlignVCenter
-                                horizontalAlignment: Text.AlignRight
+                                Text {
+                                    width: 85
+                                    height: parent.height
+                                    text: modelData.state
+                                    color: modelData.state === "PRESSED"
+                                           ? root.accentActive
+                                           : root.textSecondary
+                                    font.pixelSize: root.fontBody
+                                    font.weight: Font.DemiBold
+                                    verticalAlignment: Text.AlignVCenter
+                                    horizontalAlignment: Text.AlignHCenter
+                                }
                             }
                         }
                     }
                 }
 
+                // EMPTY STATE
                 Text {
                     anchors.centerIn: parent
-
                     visible: !bridge || bridge.recentEvents.length === 0
-
                     text: "Waiting for keyboard input..."
-
-                    color: "#92999B"
-                    font.pixelSize: 10
+                    color: root.textSecondary
+                    font.pixelSize: root.fontBody
                 }
             }
         }
 
         // WINDOW SIZE DEBUG
         Text {
-            id: windowSize
-
             anchors {
                 right: parent.right
                 bottom: parent.bottom
@@ -235,8 +278,7 @@ Window {
             }
 
             text: `${root.width} × ${root.height}`
-
-            color: "#92999B"
+            color: root.textSecondary
             font.pixelSize: 9
             font.family: "monospace"
         }
