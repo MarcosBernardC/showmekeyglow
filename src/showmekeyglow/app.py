@@ -5,7 +5,7 @@ import time
 
 from .capture import KeyCapture
 from .events import EventProcessor
-from .ui import TerminalUI
+from .ui.terminal import TerminalUI
 
 
 def main():
@@ -35,7 +35,7 @@ def main():
         curses.curs_set(0)
 
         while True:
-            ui.draw(screen)
+            ui.draw(screen, processor)
 
             if screen.getch() in (ord("q"), ord("Q")):
                 break
