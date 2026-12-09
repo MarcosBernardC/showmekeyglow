@@ -1,6 +1,7 @@
 import json
 import sys
 import threading
+from collections import deque
 from pathlib import Path
 
 from PySide6.QtCore import QUrl
@@ -28,6 +29,7 @@ def main():
 
     capture = KeyCapture()
     processor = EventProcessor()
+    recent_events = deque(maxlen=5)
 
     process = capture.start()
 
@@ -35,13 +37,28 @@ def main():
         for line in process.stdout:
             try:
                 data = json.loads(line)
-                processor.process(data)
+                event = processor.process(data)
+
+                if event is None:
+                    continue
+
+                recent_events.appendleft({
+                    "timestamp": event.timestamp,
+                    "combination": event.combination,
+                    "final_symbol": event.final_symbol,
+                    "state": event.state,
+                })
 
                 active = {
                     MODIFIERS[key]
                     for key in processor.pressed
                     if key in MODIFIERS
                 }
+
+                normal_keys = [
+                    key for key in processor.pressed
+                    if key not in MODIFIERS
+                ]
 
                 bridge.publish(
                     {
@@ -50,13 +67,8 @@ def main():
                         "alt": "ALT" in active,
                         "altgr": "ALTGR" in active,
                     },
-                    processor.get_symbol(
-                        [
-                            key for key in processor.pressed
-                            if key not in MODIFIERS
-                        ],
-                        list(active),
-                    ),
+                    processor.get_symbol(normal_keys, list(active)),
+                    list(recent_events),
                 )
 
             except (json.JSONDecodeError, ValueError):

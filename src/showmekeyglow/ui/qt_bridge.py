@@ -4,7 +4,9 @@ from PySide6.QtCore import QObject, Property, Signal, Slot
 class QtBridge(QObject):
     activeModifiersChanged = Signal()
     outputSymbolChanged = Signal()
-    updateRequested = Signal(dict, str)
+    recentEventsChanged = Signal()
+
+    updateRequested = Signal(dict, str, list)
 
     def __init__(self):
         super().__init__()
@@ -17,6 +19,7 @@ class QtBridge(QObject):
         }
 
         self._output_symbol = ""
+        self._recent_events = []
 
         self.updateRequested.connect(self._update)
 
@@ -28,14 +31,20 @@ class QtBridge(QObject):
     def outputSymbol(self):
         return self._output_symbol
 
-    @Slot(dict, str)
-    def publish(self, modifiers, symbol):
-        self.updateRequested.emit(modifiers, symbol)
+    @Property("QVariantList", notify=recentEventsChanged)
+    def recentEvents(self):
+        return self._recent_events
 
-    @Slot(dict, str)
-    def _update(self, modifiers, symbol):
+    @Slot(dict, str, list)
+    def publish(self, modifiers, symbol, events):
+        self.updateRequested.emit(modifiers, symbol, events)
+
+    @Slot(dict, str, list)
+    def _update(self, modifiers, symbol, events):
         self._active_modifiers = modifiers
         self._output_symbol = symbol
+        self._recent_events = events
 
         self.activeModifiersChanged.emit()
         self.outputSymbolChanged.emit()
+        self.recentEventsChanged.emit()

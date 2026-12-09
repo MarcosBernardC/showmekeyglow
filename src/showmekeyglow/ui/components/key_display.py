@@ -1,27 +1,49 @@
 class KeyDisplay:
-    def draw(self, screen, keys, symbol, combination):
+    def draw(self, screen, keys, symbol, combination, colors):
         height, width = screen.getmaxyx()
+
+        def write(y, x, value, color=0, bold=False):
+            if not (0 <= y < height and 0 <= x < width - 1):
+                return
+
+            attr = color
+            if bold:
+                import curses
+                attr |= curses.A_BOLD
+
+            try:
+                screen.addnstr(y, x, value, width - x - 1, attr)
+            except curses.error:
+                pass
+
         center = width // 2
 
-        def write(y, value, attr=0):
-            if 0 <= y < height:
-                x = max(0, (width - len(value)) // 2)
-                screen.addnstr(y, x, value, width - x - 1, attr)
-
-        key_y = max(2, height // 2 - 2)
+        write(0, 0, "ACTIVE INPUT", colors["muted"], True)
 
         if keys:
-            key_width = 12
-            gap = 2
-            total_width = len(keys) * key_width + (len(keys) - 1) * gap
-            start_x = max(0, center - total_width // 2)
+            labels = [f" {key} " for key in keys]
+            total_width = sum(len(label) for label in labels)
+            total_width += (len(labels) - 1) * 2
 
-            for index, key in enumerate(keys):
-                x = start_x + index * (key_width + gap)
-                label = f"[ {key} ]"
+            x = max(1, center - total_width // 2)
 
-                if x < width - 1:
-                    screen.addnstr(key_y, x, label, width - x - 1)
+            for label in labels:
+                write(2, x, label, colors["key"], True)
+                x += len(label) + 2
 
-        write(key_y + 2, symbol or "·")
-        write(key_y + 4, combination or "Waiting for input...")
+        display_symbol = symbol or "·"
+
+        write(
+            4,
+            0,
+            display_symbol,
+            colors["accent"],
+            True,
+        )
+
+        write(
+            6,
+            0,
+            combination or "Waiting for input...",
+            colors["text"],
+        )
