@@ -21,17 +21,23 @@ Window {
     readonly property int fontHistory: 14
     readonly property int fontOutput: 27
 
-    readonly property color textPrimary: "#343B3A"
-    readonly property color textSecondary: "#92999B"
-    readonly property color accent: "#477D91"
-    readonly property color accentActive: "#527568"
+    // CARBON ACADEMIA DARK
+    readonly property color backgroundColor: "#171B1C"
+    readonly property color textPrimary: "#E1E8E3"
+    readonly property color textSecondary: "#929E99"
+    readonly property color accent: "#8FB8C8"
+    readonly property color accentActive: "#A7C4B5"
+    readonly property color surfaceAlt: "#222A29"
+    readonly property color borderColor: "#394342"
+    readonly property color dividerColor: "#303938"
+    readonly property color headerColor: "#A7C4B5"
 
     Rectangle {
         anchors.fill: parent
         radius: 20
-        color: "#F2F0E8"
+        color: root.backgroundColor
         border.width: 1
-        border.color: "#C8C9C1"
+        border.color: root.borderColor
 
         Column {
             anchors.fill: parent
@@ -150,7 +156,7 @@ Window {
             Rectangle {
                 width: parent.width
                 height: 1
-                color: "#D8D6CE"
+                color: root.dividerColor
             }
 
             // HISTORY HEADER
@@ -160,7 +166,7 @@ Window {
 
                 Text {
                     text: "RECENT EVENTS"
-                    color: "#626B69"
+                    color: root.headerColor
                     font.pixelSize: 12
                     font.weight: Font.Bold
                     anchors.verticalCenter: parent.verticalCenter
@@ -228,7 +234,7 @@ Window {
                     Rectangle {
                         width: parent.width
                         height: 1
-                        color: "#C8C9C1"
+                        color: root.borderColor
                     }
 
                     // EVENT LIST
@@ -252,7 +258,7 @@ Window {
                             radius: 3
 
                             color: index % 2 === 0
-                                   ? "#EAE8E0" : "transparent"
+                                   ? root.surfaceAlt : "transparent"
 
                             Row {
                                 anchors.fill: parent
