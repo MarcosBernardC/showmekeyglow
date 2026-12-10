@@ -1,12 +1,13 @@
-
 import QtQuick
 import QtQuick.Window
 
 Window {
     id: root
 
-    width: 380
-    height: 350
+    width: 956
+    height: 516
+    minimumWidth: 760
+    minimumHeight: 440
 
     visible: true
     color: "transparent"
@@ -15,319 +16,496 @@ Window {
            Qt.FramelessWindowHint |
            Qt.WindowStaysOnTopHint
 
-    // TYPOGRAPHY
-    readonly property int fontSmall: 11
-    readonly property int fontBody: 14
-    readonly property int fontHistory: 14
-    readonly property int fontOutput: 27
-
-    // CARBON ACADEMIA DARK
-    readonly property color backgroundColor: "#171B1C"
-    readonly property color textPrimary: "#E1E8E3"
-    readonly property color textSecondary: "#929E99"
-    readonly property color accent: "#8FB8C8"
-    readonly property color accentActive: "#A7C4B5"
-    readonly property color surfaceAlt: "#222A29"
-    readonly property color borderColor: "#394342"
-    readonly property color dividerColor: "#303938"
-    readonly property color headerColor: "#A7C4B5"
+    readonly property color bg: "#101619"
+    readonly property color panel: "#172125"
+    readonly property color panelAlt: "#1D292D"
+    readonly property color border: "#2B3A3F"
+    readonly property color primary: "#E8F0F0"
+    readonly property color secondary: "#829397"
+    readonly property color muted: "#53656A"
+    readonly property color accent: "#62D6C5"
+    readonly property color accentSoft: "#244B49"
+    readonly property color blue: "#82B8D8"
 
     Rectangle {
         anchors.fill: parent
         radius: 20
-        color: root.backgroundColor
+        color: root.bg
         border.width: 1
-        border.color: root.borderColor
+        border.color: root.border
+        clip: true
+
+        Rectangle {
+            width: 360
+            height: 260
+            radius: 180
+            x: -150
+            y: -150
+            opacity: 0.08
+            color: root.accent
+        }
 
         Column {
             anchors.fill: parent
-            anchors.margins: 20
-            spacing: 8
+            anchors.margins: 22
+            spacing: 17
 
-            // SPECIAL KEYS
-            Item {
-                width: parent.width
-                height: 48
-
-                Row {
-                    anchors.centerIn: parent
-                    spacing: 25
-
-                    Repeater {
-                        model: [
-                            { name: "super", symbol: "❖" },
-                            { name: "shift", symbol: "⇧" },
-                            { name: "alt", symbol: "⌥" },
-                            { name: "altgr", symbol: "⎇" }
-                        ]
-
-                        delegate: Text {
-                            required property var modelData
-
-                            width: 46
-                            height: 48
-                            text: modelData.symbol
-
-                            font.pixelSize: modelData.name === "super" ? 32 : 35
-                            font.weight: Font.Medium
-                            font.family: "sans-serif"
-
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-
-                            property bool active: bridge &&
-                                bridge.activeModifiers[modelData.name]
-
-                            color: active
-                                   ? root.accentActive
-                                   : root.textSecondary
-
-                            // INDIVIDUAL SCALE
-                            scale: modelData.name === "shift"
-                                   ? 1.0
-                                   : (active ? (
-                                       modelData.name === "super" ? 1.25 :
-                                       modelData.name === "alt" ? 1.16 :
-                                       modelData.name === "altgr" ? 1.20 : 1.0
-                                   ) : 1.0)
-
-                            // INDIVIDUAL ROTATION
-                            rotation: {
-                                if (!active) return 0
-                                if (modelData.name === "super") return 45
-                                if (modelData.name === "alt") return 12
-                                return 0
-                            }
-
-                            // INDIVIDUAL MOVEMENT
-                            y: {
-                                if (!active) return 0
-                                if (modelData.name === "altgr") return -2
-                                return 0
-                            }
-
-                            Behavior on color {
-                                ColorAnimation {
-                                    duration: 140
-                                }
-                            }
-
-                            Behavior on scale {
-                                NumberAnimation {
-                                    duration: 220
-                                    easing.type: Easing.OutBack
-                                }
-                            }
-
-                            Behavior on rotation {
-                                NumberAnimation {
-                                    duration: 220
-                                    easing.type: Easing.OutCubic
-                                }
-                            }
-
-                            Behavior on y {
-                                NumberAnimation {
-                                    duration: 200
-                                    easing.type: Easing.OutBack
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // CURRENT OUTPUT
-            Text {
-                width: parent.width
-                height: 38
-
-                text: bridge ? (bridge.outputSymbol || "·") : "·"
-
-                color: root.textPrimary
-                font.pixelSize: root.fontOutput
-                font.weight: Font.DemiBold
-
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-
-            // DIVIDER
-            Rectangle {
-                width: parent.width
-                height: 1
-                color: root.dividerColor
-            }
-
-            // HISTORY HEADER
+            // HEADER
             Row {
                 width: parent.width
-                height: 23
+                height: 46
+                spacing: 12
 
-                Text {
-                    text: "RECENT EVENTS"
-                    color: root.headerColor
-                    font.pixelSize: 12
-                    font.weight: Font.Bold
-                    anchors.verticalCenter: parent.verticalCenter
+                Rectangle {
+                    width: 42
+                    height: 42
+                    radius: 12
+                    color: root.accentSoft
+                    border.color: "#386A64"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "⌨"
+                        font.pixelSize: 23
+                        color: root.accent
+                    }
                 }
 
-                Item {
-                    width: parent.width - 125
-                    height: 1
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    spacing: 3
+
+                    Text {
+                        text: "SHOW ME KEY"
+                        color: root.primary
+                        font.pixelSize: 15
+                        font.weight: Font.Bold
+                        font.letterSpacing: 1.5
+                    }
+
+                    Text {
+                        text: "KEYBOARD EVENT MONITOR"
+                        color: root.secondary
+                        font.pixelSize: 9
+                        font.weight: Font.Medium
+                        font.letterSpacing: 1.7
+                    }
                 }
 
-                Text {
-                    text: "LAST 5"
-                    color: root.textSecondary
-                    font.pixelSize: root.fontSmall
-                    font.weight: Font.Medium
+		Item {
+		    width: 1
+		    height: 1
+		}
+
+                Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
+                    width: 83
+                    height: 27
+                    radius: 14
+                    color: "#193B35"
+                    border.color: "#285A4F"
+
+                    Row {
+                        anchors.centerIn: parent
+                        spacing: 7
+
+                        Rectangle {
+                            width: 7
+                            height: 7
+                            radius: 4
+                            anchors.verticalCenter: parent.verticalCenter
+                            color: root.accent
+
+                            SequentialAnimation on opacity {
+                                loops: Animation.Infinite
+                                NumberAnimation {
+                                    to: 0.35
+                                    duration: 850
+                                }
+                                NumberAnimation {
+                                    to: 1
+                                    duration: 850
+                                }
+                            }
+                        }
+
+                        Text {
+                            text: "LIVE"
+                            color: root.accent
+                            font.pixelSize: 10
+                            font.weight: Font.Bold
+                            font.letterSpacing: 1
+                        }
+                    }
                 }
             }
 
-            // EVENT HISTORY
-            Item {
+            // MAIN CONTENT
+            Row {
                 width: parent.width
-                height: 165
+                height: parent.height - 63
+                spacing: 16
 
-                Column {
-                    anchors.fill: parent
-                    spacing: 3
+                // LEFT: LIVE KEY DISPLAY
+                Rectangle {
+                    width: 330
+                    height: parent.height
+                    radius: 15
+                    color: root.panel
+                    border.color: root.border
 
-                    // COLUMN HEADERS
-                    Row {
-                        width: parent.width
-                        height: 20
+                    Column {
+                        anchors.fill: parent
+                        anchors.margins: 18
+                        spacing: 13
 
                         Text {
-                            width: 175
-                            text: "COMBINATION"
-                            color: root.textSecondary
-                            font.pixelSize: root.fontSmall
+                            text: "LIVE INPUT"
+                            color: root.secondary
+                            font.pixelSize: 10
                             font.weight: Font.Bold
-                            verticalAlignment: Text.AlignVCenter
+                            font.letterSpacing: 1.8
+                        }
+
+                        Rectangle {
+                            width: parent.width
+                            height: 175
+                            radius: 12
+                            color: "#111A1D"
+                            border.color: "#2A3B40"
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 8
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "CURRENT KEY"
+                                    color: root.muted
+                                    font.pixelSize: 9
+                                    font.weight: Font.Bold
+                                    font.letterSpacing: 2
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: bridge
+                                          ? (bridge.outputSymbol || "·")
+                                          : "·"
+                                    color: root.primary
+                                    font.pixelSize: 68
+                                    font.weight: Font.DemiBold
+                                    font.family: "sans-serif"
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "Awaiting keyboard input"
+                                    color: root.secondary
+                                    font.pixelSize: 11
+                                }
+                            }
                         }
 
                         Text {
-                            width: 60
-                            text: "KEY"
-                            color: root.accent
-                            font.pixelSize: root.fontSmall
-                            font.weight: Font.Black
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                            text: "MODIFIERS"
+                            color: root.secondary
+                            font.pixelSize: 10
+                            font.weight: Font.Bold
+                            font.letterSpacing: 1.8
                         }
 
-                        Text {
-                            width: 85
-                            text: "STATE"
-                            color: root.textSecondary
-                            font.pixelSize: root.fontSmall
-                            font.weight: Font.Bold
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                        Row {
+                            width: parent.width
+                            height: 83
+                            spacing: 7
+
+                            Repeater {
+                                model: [
+                                    { name: "super", symbol: "◆", label: "SUPER" },
+                                    { name: "shift", symbol: "⇧", label: "SHIFT" },
+                                    { name: "alt", symbol: "⌥", label: "ALT" },
+                                    { name: "altgr", symbol: "⎇", label: "ALT GR" }
+                                ]
+
+                                delegate: Rectangle {
+                                    required property var modelData
+
+                                    width: (parent.width - 21) / 4
+                                    height: 78
+                                    radius: 9
+
+                                    property bool active: bridge &&
+                                        bridge.activeModifiers[modelData.name]
+
+                                    color: active
+                                           ? "#203C39"
+                                           : root.panelAlt
+
+                                    border.color: active
+                                                  ? "#427F73"
+                                                  : root.border
+
+                                    Column {
+                                        anchors.centerIn: parent
+                                        spacing: 5
+
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: modelData.symbol
+                                            color: active
+                                                   ? root.accent
+                                                   : root.secondary
+                                            font.pixelSize: 25
+                                            font.weight: Font.Medium
+
+                                            scale: active ? 1.12 : 1
+
+                                            Behavior on scale {
+                                                NumberAnimation {
+                                                    duration: 180
+                                                    easing.type: Easing.OutBack
+                                                }
+                                            }
+                                        }
+
+                                        Text {
+                                            anchors.horizontalCenter: parent.horizontalCenter
+                                            text: modelData.label
+                                            color: active
+                                                   ? root.accent
+                                                   : root.muted
+                                            font.pixelSize: 8
+                                            font.weight: Font.Bold
+                                            font.letterSpacing: 0.7
+                                        }
+                                    }
+
+                                    Behavior on color {
+                                        ColorAnimation { duration: 150 }
+                                    }
+                                }
+                            }
+                        }
+
+                        Item {
+                            width: 1
+                            height: 1
                         }
                     }
+                }
 
-                    // TABLE RULE
-                    Rectangle {
-                        width: parent.width
-                        height: 1
-                        color: root.borderColor
-                    }
+                // RIGHT: EVENT HISTORY
+                Rectangle {
+                    width: parent.width - 346
+                    height: parent.height
+                    radius: 15
+                    color: root.panel
+                    border.color: root.border
 
-                    // EVENT LIST
-                    ListView {
-                        id: eventList
+                    Column {
+                        anchors.fill: parent
+                        anchors.margins: 18
+                        spacing: 12
 
-                        width: parent.width
-                        height: parent.height - 27
-                        clip: true
-                        spacing: 3
+                        Row {
+                            width: parent.width
+                            height: 28
 
-                        model: bridge ? bridge.recentEvents : []
-                        visible: bridge && bridge.recentEvents.length > 0
+                            Column {
+                                spacing: 3
 
-                        delegate: Rectangle {
-                            required property var modelData
-                            required property int index
+                                Text {
+                                    text: "EVENT HISTORY"
+                                    color: root.primary
+                                    font.pixelSize: 13
+                                    font.weight: Font.Bold
+                                    font.letterSpacing: 0.8
+                                }
 
-                            width: eventList.width
-                            height: 26
-                            radius: 3
+                                Text {
+                                    text: "Recent keyboard activity"
+                                    color: root.secondary
+                                    font.pixelSize: 10
+                                }
+                            }
 
-                            color: index % 2 === 0
-                                   ? root.surfaceAlt : "transparent"
+                            Item {
+                                width: parent.width - 180
+                                height: 1
+                            }
+
+                            Text {
+                                anchors.verticalCenter: parent.verticalCenter
+                                text: "LAST 5 EVENTS"
+                                color: root.accent
+                                font.pixelSize: 9
+                                font.weight: Font.Bold
+                                font.letterSpacing: 1
+                            }
+                        }
+
+                        // TABLE HEADER
+                        Rectangle {
+                            width: parent.width
+                            height: 32
+                            radius: 6
+                            color: root.panelAlt
 
                             Row {
                                 anchors.fill: parent
-                                anchors.leftMargin: 6
-                                anchors.rightMargin: 6
+                                anchors.leftMargin: 12
+                                anchors.rightMargin: 12
 
                                 Text {
-                                    width: 175
-                                    height: parent.height
-                                    text: modelData.combination
-                                    color: root.textPrimary
-                                    font.pixelSize: root.fontHistory
-                                    font.weight: Font.Medium
+                                    width: parent.width * 0.48
+                                    text: "COMBINATION"
+                                    color: root.secondary
+                                    font.pixelSize: 9
+                                    font.weight: Font.Bold
                                     verticalAlignment: Text.AlignVCenter
-                                    elide: Text.ElideRight
                                 }
 
                                 Text {
-                                    width: 60
-                                    height: parent.height
-                                    text: modelData.final_symbol || "·"
-                                    color: root.accent
-                                    font.pixelSize: 19
-                                    font.weight: Font.Black
-                                    verticalAlignment: Text.AlignVCenter
+                                    width: parent.width * 0.20
+                                    text: "KEY"
+                                    color: root.secondary
+                                    font.pixelSize: 9
+                                    font.weight: Font.Bold
                                     horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
                                 }
 
                                 Text {
-                                    width: 85
-                                    height: parent.height
-                                    text: modelData.state
-                                    color: modelData.state === "PRESSED"
-                                           ? root.accentActive
-                                           : root.textSecondary
-                                    font.pixelSize: root.fontBody
-                                    font.weight: Font.DemiBold
+                                    width: parent.width * 0.32
+                                    text: "STATE"
+                                    color: root.secondary
+                                    font.pixelSize: 9
+                                    font.weight: Font.Bold
+                                    horizontalAlignment: Text.AlignRight
                                     verticalAlignment: Text.AlignVCenter
-                                    horizontalAlignment: Text.AlignHCenter
+                                }
+                            }
+                        }
+
+                        // EVENTS
+                        Item {
+                            width: parent.width
+                            height: parent.height - 85
+
+                            ListView {
+                                id: eventList
+                                anchors.fill: parent
+                                clip: true
+                                spacing: 5
+
+                                model: bridge ? bridge.recentEvents : []
+
+                                delegate: Rectangle {
+                                    required property var modelData
+                                    required property int index
+
+                                    width: eventList.width
+                                    height: 47
+                                    radius: 8
+
+                                    color: index === 0
+                                           ? "#203532"
+                                           : root.panelAlt
+
+                                    border.color: index === 0
+                                                  ? "#345B53"
+                                                  : "transparent"
+
+                                    Row {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 12
+                                        anchors.rightMargin: 12
+
+                                        Text {
+                                            width: parent.width * 0.48
+                                            height: parent.height
+                                            text: modelData.combination
+                                            color: root.primary
+                                            font.pixelSize: 12
+                                            font.weight: Font.Medium
+                                            verticalAlignment: Text.AlignVCenter
+                                            elide: Text.ElideRight
+                                        }
+
+                                        Text {
+                                            width: parent.width * 0.20
+                                            height: parent.height
+                                            text: modelData.final_symbol || "·"
+                                            color: root.accent
+                                            font.pixelSize: 20
+                                            font.weight: Font.Bold
+                                            horizontalAlignment: Text.AlignHCenter
+                                            verticalAlignment: Text.AlignVCenter
+                                        }
+
+                                        Item {
+                                            width: parent.width * 0.32
+                                            height: parent.height
+
+                                            Rectangle {
+                                                anchors.right: parent.right
+                                                anchors.verticalCenter: parent.verticalCenter
+                                                width: modelData.state === "PRESSED"
+                                                       ? 72 : 76
+                                                height: 23
+                                                radius: 6
+
+                                                color: modelData.state === "PRESSED"
+                                                       ? "#20463D"
+                                                       : "#293337"
+
+                                                Text {
+                                                    anchors.centerIn: parent
+                                                    text: modelData.state
+                                                    color: modelData.state === "PRESSED"
+                                                           ? root.accent
+                                                           : root.secondary
+                                                    font.pixelSize: 9
+                                                    font.weight: Font.Bold
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 9
+                                visible: !bridge ||
+                                         bridge.recentEvents.length === 0
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "⌨"
+                                    color: root.muted
+                                    font.pixelSize: 32
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "Waiting for keyboard input"
+                                    color: root.secondary
+                                    font.pixelSize: 12
+                                }
+
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "Press any key to get started"
+                                    color: root.muted
+                                    font.pixelSize: 10
                                 }
                             }
                         }
                     }
                 }
-
-                // EMPTY STATE
-                Text {
-                    anchors.centerIn: parent
-                    visible: !bridge || bridge.recentEvents.length === 0
-                    text: "Waiting for keyboard input..."
-                    color: root.textSecondary
-                    font.pixelSize: root.fontBody
-                }
             }
-        }
-
-        // WINDOW SIZE DEBUG
-        Text {
-            anchors {
-                right: parent.right
-                bottom: parent.bottom
-                rightMargin: 12
-                bottomMargin: 7
-            }
-
-            text: `${root.width} × ${root.height}`
-            color: root.textSecondary
-            font.pixelSize: 9
-            font.family: "monospace"
         }
     }
 }
