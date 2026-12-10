@@ -13,7 +13,7 @@ Window {
     maximumHeight: 126
 
     visible: true
-    color: root.backgroundColor
+    color: backgroundColor
     flags: Qt.Window
 
     readonly property color backgroundColor: "#171B1C"
@@ -32,27 +32,26 @@ Window {
         border.color: root.borderColor
         clip: true
 
-        // SUBTLE TOP ACCENT
         Rectangle {
             width: 76
             height: 2
             radius: 1
             color: root.accent
             opacity: 0.75
-
             anchors.top: parent.top
             anchors.left: parent.left
-            anchors.leftMargin: 22
+            anchors.leftMargin: 10
         }
 
-        // MAIN LAYOUT
         Row {
+            id: mainLayout
+
             anchors.fill: parent
-            anchors.leftMargin: 18
-            anchors.rightMargin: 18
-            anchors.topMargin: 12
-            anchors.bottomMargin: 12
-            spacing: 14
+            anchors.leftMargin: 8
+            anchors.rightMargin: 8
+            anchors.topMargin: 6
+            anchors.bottomMargin: 6
+            spacing: 15
 
             // MODIFIERS
             Item {
@@ -61,7 +60,7 @@ Window {
 
                 Column {
                     anchors.centerIn: parent
-                    spacing: 9
+                    spacing: 10
 
                     Text {
                         width: parent.width
@@ -77,8 +76,8 @@ Window {
 
                     Row {
                         anchors.horizontalCenter: parent.horizontalCenter
-                        height: 42
-                        spacing: 7
+                        height: 44
+                        spacing: 8
 
                         Repeater {
                             model: [
@@ -94,8 +93,8 @@ Window {
                                 required property var modelData
 
                                 width: 42
-                                height: 42
-                                radius: 10
+                                height: 44
+                                radius: 11
 
                                 property bool active: bridge
                                     ? !!bridge.activeModifiers[modelData.name]
@@ -119,18 +118,13 @@ Window {
                                         ? root.accent
                                         : root.textSecondary
 
-                                    font.pixelSize: modifierDelegate.modelData.name === "super"
-                                        ? 23 : 25
-
+                                    font.pixelSize: 25
                                     font.weight: Font.Medium
 
-                                    scale: modifierDelegate.active
-                                        ? 1.12 : 1.0
+                                    scale: modifierDelegate.active ? 1.1 : 1.0
 
                                     Behavior on color {
-                                        ColorAnimation {
-                                            duration: 140
-                                        }
+                                        ColorAnimation { duration: 140 }
                                     }
 
                                     Behavior on scale {
@@ -142,15 +136,11 @@ Window {
                                 }
 
                                 Behavior on color {
-                                    ColorAnimation {
-                                        duration: 140
-                                    }
+                                    ColorAnimation { duration: 140 }
                                 }
 
                                 Behavior on border.color {
-                                    ColorAnimation {
-                                        duration: 140
-                                    }
+                                    ColorAnimation { duration: 140 }
                                 }
                             }
                         }
@@ -161,16 +151,14 @@ Window {
             // DIVIDER
             Rectangle {
                 width: 1
-                height: 58
-
+                height: 62
                 anchors.verticalCenter: parent.verticalCenter
-
                 color: root.borderColor
             }
 
             // LIVE OUTPUT
             Item {
-                width: parent.width - 237
+                width: mainLayout.width - 225
                 height: parent.height
 
                 Column {
@@ -200,7 +188,7 @@ Window {
 
                         color: root.textPrimary
 
-                        font.pixelSize: 36
+                        font.pixelSize: 38
                         font.weight: Font.DemiBold
                         font.family: "sans-serif"
 
@@ -210,30 +198,27 @@ Window {
                         elide: Text.ElideRight
 
                         Behavior on color {
-                            ColorAnimation {
-                                duration: 120
-                            }
+                            ColorAnimation { duration: 120 }
                         }
                     }
                 }
             }
         }
-
-        // WINDOW DIMENSIONS
+        // WINDOW SIZE
         Text {
-            anchors.right: parent.right
-            anchors.bottom: parent.bottom
-
-            anchors.rightMargin: 12
-            anchors.bottomMargin: 6
-
             text: `${root.width} × ${root.height}`
 
-            color: root.textSecondary
-            opacity: 0.65
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            anchors.rightMargin: 12
+            anchors.bottomMargin: 7
 
-            font.pixelSize: 9
-            font.family: "monospace"
+            color: root.textSecondary
+            font.pixelSize: 8
+            font.letterSpacing: 0.5
+            opacity: 0.75
+
+            z: 1
         }
     }
 }
